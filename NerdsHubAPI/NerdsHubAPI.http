@@ -1,0 +1,6 @@
+@NerdsHubAPI_HostAddress = http://localhost:5232
+
+GET {{NerdsHubAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

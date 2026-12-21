@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="NerdsHubAPI/NerdsHubAPI.csproj" />
+  <Project Path="NerdsHubClient/nerdshubclient.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>

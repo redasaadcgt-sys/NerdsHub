@@ -1,0 +1,328 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using NerdsHubAPI.Controllers;
+using NerdsHubAPI.Data;
+using NerdsHubAPI.DTOs.Channel;
+using NerdsHubAPI.Interfaces;
+using NerdsHubAPI.Models;
+using NerdsHubAPI.Services.Interfaces;
+
+
+namespace NerdsHubAPI.Controller
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    [Authorize]
+    public class ChannelController : BaseController
+    {
+        private readonly AppDbContext _context;
+        private readonly IImageStorageService _imageStorage;
+        private readonly IPolicyService _policyService;
+        private readonly IChannelCleanupService _channelCleanupService;
+
+        public ChannelController(AppDbContext context, IImageStorageService imageStorage, IPolicyService policyService, IChannelCleanupService channelCleanupService)
+        {
+            _context = context;
+            _imageStorage = imageStorage;
+            _policyService = policyService;
+            _channelCleanupService = channelCleanupService;
+
+        }
+
+        // GET: api/Channel
+        [HttpGet]
+        public async Task<IActionResult> GetMyChannel()
+        {
+            int userId = GetUserId();
+
+            var channel = await _context.Channels
+                .Where(c => c.UserId == userId)
+                .Select(ChannelMappings.ToResponse())
+                .FirstOrDefaultAsync();
+
+            if (channel == null)
+            {
+                return NotFound(new
+                {
+                    message = "You don't have a channel yet."
+                });
+            }
+
+            return Ok(channel);
+        }
+
+        // GET: api/Channels/{id}
+        [AllowAnonymous]
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> getChannelById(int id)
+        {
+            int? userId = User.Identity?.IsAuthenticated == true
+                ? GetUserId()
+                : null;
+
+            var channel = await _policyService
+                .GetViewableChannels(userId)
+                .Where(c => c.Id == id)
+                .Select(ChannelMappings.ToResponse())
+                .FirstOrDefaultAsync();
+
+            if (channel == null)
+            {
+                return NotFound(new { message = "Channel not found." });
+            }
+
+            return Ok(channel);
+        }
+
+        // POST: api/Channels
+        [HttpPost]
+        public async Task<IActionResult> CreateChannel([FromForm] CreateChannelDto dto)
+        {
+            int userId = GetUserId();
+
+            bool alreadyHasChannel = await _context.Channels
+                .AnyAsync(c => c.UserId == userId);
+
+            if (alreadyHasChannel)
+            {
+                return Conflict(new
+                {
+                    message = "You already have a channel."
+                });
+            }
+
+            var channelName = dto.ChannelName.Trim().ToLowerInvariant();
+
+            bool nameExists = await _context.Channels.AnyAsync(c =>
+                c.ChannelName == channelName);
+
+            if (nameExists)
+            {
+                return Conflict(new
+                {
+                    message = "This channel name is already taken."
+                });
+            }
+
+            string? avatarUrl = null;
+            string? bannerUrl = null;
+
+            try
+            {
+                // Save avatar
+                avatarUrl = await _imageStorage.SaveAsync(
+                    dto.Avatar,
+                    ImageStorageLocation.ChannelAvatar
+                );
+
+                // Save banner
+                bannerUrl = await _imageStorage.SaveAsync(
+                    dto.Banner,
+                    ImageStorageLocation.ChannelBanner
+                );
+
+                var channel = new Channel
+                {
+                    ChannelName = channelName,
+
+                    Description = string.IsNullOrWhiteSpace(dto.Description)
+                        ? null
+                        : dto.Description.Trim(),
+
+                    AvatarUrl = avatarUrl,
+                    BannerUrl = bannerUrl,
+
+                    IsPublic = dto.IsPublic,
+                    AllowComments = dto.AllowComments,
+                    CreatedAt = DateTime.UtcNow,
+                    UserId = userId
+                };
+
+                _context.Channels.Add(channel);
+                await _context.SaveChangesAsync();
+
+                var response = await _context.Channels
+                    .Where(c => c.Id == channel.Id)
+                    .Select(ChannelMappings.ToResponse())
+                    .FirstAsync();
+
+                return CreatedAtAction(
+                    nameof(getChannelById),
+                    new { id = channel.Id },
+                    response
+                );
+            }
+            catch (InvalidOperationException ex)
+            {
+                await _imageStorage.DeleteAsync(avatarUrl);
+                await _imageStorage.DeleteAsync(bannerUrl);
+
+                return BadRequest(new { message = ex.Message });
+            }
+            catch
+            {
+                await _imageStorage.DeleteAsync(avatarUrl);
+                await _imageStorage.DeleteAsync(bannerUrl);
+
+                throw;
+            }
+        }
+
+        // PATCH: api/Channels/{id}
+        [HttpPatch("{id:int}")]
+        public async Task<IActionResult> UpdateChannel(int id, [FromForm] UpdateChannelDto updatedChannel)
+        {
+            var channel = await _context.Channels.FindAsync(id);
+
+            if (channel == null)
+                return NotFound();
+
+            // Check authorization
+            int userId = GetUserId();
+
+            if (channel.UserId != userId)
+                return Forbid();
+
+            // Update channel name
+            if (updatedChannel.ChannelName != null)
+            {
+                var channelName = updatedChannel.ChannelName.Trim().ToLowerInvariant();
+
+                bool nameExists = await _context.Channels.AnyAsync(c =>
+                    c.Id != id && c.ChannelName == channelName);
+
+                if (nameExists)
+                {
+                    return Conflict(new
+                    {
+                        message = "Channel name already exists."
+                    });
+                }
+
+                channel.ChannelName = channelName;
+            }
+
+            // Update description
+            if (updatedChannel.Description != null)
+            {
+                channel.Description = string.IsNullOrWhiteSpace(updatedChannel.Description)
+                    ? null
+                    : updatedChannel.Description.Trim();
+            }
+
+            // Store old image URLs
+            string? oldAvatarUrl = channel.AvatarUrl;
+            string? oldBannerUrl = channel.BannerUrl;
+
+            // Track newly uploaded files for cleanup if something fails
+            string? newAvatarUrl = null;
+            string? newBannerUrl = null;
+
+            try
+            {
+                // Handle avatar
+                if (updatedChannel.RemoveAvatar)
+                {
+                    channel.AvatarUrl = null;
+                }
+                else if (updatedChannel.Avatar != null)
+                {
+                    newAvatarUrl = await _imageStorage.SaveAsync(
+                        updatedChannel.Avatar,
+                        ImageStorageLocation.ChannelAvatar
+                    );
+
+                    channel.AvatarUrl = newAvatarUrl;
+                }
+
+                // Handle banner
+                if (updatedChannel.RemoveBanner)
+                {
+                    channel.BannerUrl = null;
+                }
+                else if (updatedChannel.Banner != null)
+                {
+                    newBannerUrl = await _imageStorage.SaveAsync(
+                        updatedChannel.Banner,
+                        ImageStorageLocation.ChannelBanner
+                    );
+
+                    channel.BannerUrl = newBannerUrl;
+                }
+
+                // Update public status
+                if (updatedChannel.IsPublic.HasValue)
+                    channel.IsPublic = updatedChannel.IsPublic.Value;
+
+                // Update comments status
+                if (updatedChannel.AllowComments.HasValue)
+                    channel.AllowComments = updatedChannel.AllowComments.Value;
+
+                // Save database changes
+                await _context.SaveChangesAsync();
+            }
+            catch (InvalidOperationException ex)
+            {
+                await _imageStorage.DeleteAsync(newAvatarUrl);
+                await _imageStorage.DeleteAsync(newBannerUrl);
+
+                return BadRequest(new { message = ex.Message });
+            }
+            catch
+            {
+                await _imageStorage.DeleteAsync(newAvatarUrl);
+                await _imageStorage.DeleteAsync(newBannerUrl);
+
+                throw;
+            }
+
+            // Delete old images only after database update succeeds
+            if (updatedChannel.RemoveAvatar || newAvatarUrl != null)
+                await _imageStorage.DeleteAsync(oldAvatarUrl);
+
+            if (updatedChannel.RemoveBanner || newBannerUrl != null)
+                await _imageStorage.DeleteAsync(oldBannerUrl);
+
+            // Return mapped response
+            var response = await _context.Channels
+                .Where(c => c.Id == channel.Id)
+                .Select(ChannelMappings.ToResponse())
+                .FirstAsync();
+
+            return Ok(response);
+        }
+
+        // DELETE: api/Channels/{id}
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteChannel(int id)
+        {
+            int userId = GetUserId();
+
+            var channel = await _context.Channels
+                .Include(c => c.Videos)
+                    .ThenInclude(v => v.Storage)
+                .FirstOrDefaultAsync(c => c.Id == id && c.UserId == userId);
+
+            if (channel == null)
+            {
+                return NotFound(new
+                {
+                    message = "Channel not found."
+                });
+            }
+
+            // Delete channel images, video thumbnails, and Mux assets
+            await _channelCleanupService.DeleteChannelMediaAsync(channel);
+
+            // Delete channel and related database records through cascade
+            _context.Channels.Remove(channel);
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Channel deleted successfully."
+            });
+        }
+    }
+}

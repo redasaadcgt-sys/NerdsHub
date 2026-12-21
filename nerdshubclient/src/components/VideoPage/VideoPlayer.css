@@ -1,0 +1,299 @@
+
+/* ==============================
+   VIDEO PLAYER
+============================== */
+.video-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 18px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.video-element {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    cursor: pointer;
+    background-color: #000;
+
+}
+
+/* ==============================
+   CENTER PLAY BUTTON
+============================== */
+
+.video-center-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 68px;
+    height: 68px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(147, 51, 234, 0.9);
+    color: white;
+    font-size: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 3;
+    box-shadow: 0 5px 25px rgba(147, 51, 234, 0.4);
+    transition: transform 0.25s ease, background 0.25s ease;
+}
+
+    .video-center-play:hover {
+        background: #a855f7;
+        transform: translate(-50%, -50%) scale(1.12);
+    }
+
+/* ==============================
+   VIDEO CONTROLS
+============================== */
+
+.video-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 45px 22px 18px;
+    background: linear-gradient( to top, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.55), transparent );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 4;
+}
+
+.video-container:hover .video-controls,
+.video-container:focus-within .video-controls {
+    opacity: 1;
+}
+
+/* ==============================
+   MOVABLE PROGRESS BAR
+============================== */
+
+.video-progress-container {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.video-progress {
+    appearance: none;
+    -webkit-appearance: none;
+    display: block;
+    width: 100%;
+    height: 5px;
+    border-radius: 20px;
+    outline: none;
+    background: linear-gradient( to right, #a855f7 var(--progress), rgba(255, 255, 255, 0.35) var(--progress) );
+    cursor: pointer;
+    transition: height 0.2s ease;
+}
+
+    .video-progress:hover {
+        height: 8px;
+    }
+
+    /* Chrome / Edge / Safari thumb */
+
+    .video-progress::-webkit-slider-thumb {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #a855f7;
+        border: 2px solid white;
+        box-shadow: 0 0 10px rgba(168, 85, 247, 0.8);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .video-progress:hover::-webkit-slider-thumb {
+        opacity: 1;
+    }
+
+    /* Firefox thumb */
+
+    .video-progress::-moz-range-thumb {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #a855f7;
+        border: 2px solid white;
+        box-shadow: 0 0 10px rgba(168, 85, 247, 0.8);
+    }
+
+/* ==============================
+   CONTROL BUTTONS
+============================== */
+
+.video-control-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.video-control-left {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.video-control-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: none;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+    .video-control-button:hover {
+        color: #c084fc;
+        transform: scale(1.1);
+    }
+
+.play-button {
+    font-size: 23px;
+}
+
+.skip-button {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.skip-icon {
+    font-size: 23px;
+}
+
+/* ==============================
+   VIDEO TIME
+============================== */
+
+.video-time {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.85);
+    font-variant-numeric: tabular-nums;
+}
+
+.time-divider {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+/* ==============================
+   SKIP FEEDBACK ANIMATION
+============================== */
+
+.skip-feedback {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    color: white;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+    z-index: 5;
+    animation: skip-feedback-animation 100ms ease forwards;
+}
+
+.skip-forward {
+    right: 15%;
+}
+
+.skip-backward {
+    left: 15%;
+}
+
+.skip-arrow {
+    font-size: 32px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.skip-text {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Skip animation */
+
+@keyframes skip-feedback-animation {
+    0% {
+        opacity: 0;
+        scale: 0.7;
+    }
+
+    20% {
+        opacity: 1;
+        scale: 1.1;
+    }
+
+    35% {
+        scale: 1;
+    }
+
+    80% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        scale: 0.9;
+    }
+}
+
+/* ==============================
+   MOBILE RESPONSIVENESS
+============================== */
+
+@media (max-width: 640px) {
+    .video-container {
+        border-radius: 12px;
+    }
+
+    .video-controls {
+        padding: 35px 12px 12px;
+        opacity: 1;
+    }
+
+    .video-control-left {
+        gap: 13px;
+    }
+
+    .video-time {
+        font-size: 10px;
+        gap: 4px;
+    }
+
+    .video-center-play {
+        width: 52px;
+        height: 52px;
+        font-size: 20px;
+    }
+
+    .skip-feedback {
+        width: 70px;
+        height: 70px;
+    }
+}
+
