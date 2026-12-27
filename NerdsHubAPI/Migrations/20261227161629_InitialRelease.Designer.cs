@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace NerdsHubAPI.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261221090500_InitialRelease")]
+    [Migration("20261227161629_InitialRelease")]
     partial class InitialRelease
     {
         /// <inheritdoc />
@@ -158,6 +158,9 @@ namespace NerdsHubAPI.Migrations
                         .IsRequired()
                         .HasMaxLength(254)
                         .HasColumnType("character varying(254)");
+
+                    b.Property<DateTime?>("LastActive")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Name")
                         .IsRequired()

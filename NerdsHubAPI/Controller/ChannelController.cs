@@ -19,14 +19,14 @@ namespace NerdsHubAPI.Controller
         private readonly AppDbContext _context;
         private readonly IImageStorageService _imageStorage;
         private readonly IPolicyService _policyService;
-        private readonly IChannelCleanupService _channelCleanupService;
+        private readonly IChannelDeletionService _channelDeletionService;
 
-        public ChannelController(AppDbContext context, IImageStorageService imageStorage, IPolicyService policyService, IChannelCleanupService channelCleanupService)
+        public ChannelController(AppDbContext context, IImageStorageService imageStorage, IPolicyService policyService, IChannelDeletionService channelDeletionService)
         {
             _context = context;
             _imageStorage = imageStorage;
             _policyService = policyService;
-            _channelCleanupService = channelCleanupService;
+            _channelDeletionService = channelDeletionService;
 
         }
 
@@ -313,7 +313,7 @@ namespace NerdsHubAPI.Controller
             }
 
             // Delete channel images, video thumbnails, and Mux assets
-            await _channelCleanupService.DeleteChannelMediaAsync(channel);
+            await _channelDeletionService.DeleteChannelMediaAsync(channel);
 
             // Delete channel and related database records through cascade
             _context.Channels.Remove(channel);

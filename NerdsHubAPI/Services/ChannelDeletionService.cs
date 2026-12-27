@@ -4,12 +4,12 @@ using NerdsHubAPI.Services.Interfaces;
 
 namespace NerdsHubAPI.Services
 {
-    public class ChannelCleanupService : IChannelCleanupService
+    public class ChannelDeletionService : IChannelDeletionService
     {
         private readonly IImageStorageService _imageStorage;
         private readonly IVideoProvider _videoProvider;
 
-        public ChannelCleanupService(
+        public ChannelDeletionService(
             IImageStorageService imageStorage,
             IVideoProvider videoProvider)
         {

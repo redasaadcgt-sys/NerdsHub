@@ -60,6 +60,24 @@ export function CommentIcon() {
     );
 }
 
+export function WarningIcon() {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        >
+            <path d="M12 9v3.75m9.303 3.376L13.303 3.5a1.5 1.5 0 0 0-2.606 0L2.697 16.126A1.5 1.5 0 0 0 4 18.5h16a1.5 1.5 0 0 0 1.303-2.374ZM12 16.5h.008v.008H12V16.5Z" />
+        </svg>
+    );
+}
+
 export function LockIcon() {
     return (
         <svg

@@ -5,9 +5,10 @@ using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Controllers;
 using NerdsHubAPI.Data;
 using NerdsHubAPI.DTOs.User;
-using NerdsHubAPI.Interfaces;
 using NerdsHubAPI.Models;
 using NerdsHubAPI.Services;
+using NerdsHubAPI.Services.Interfaces;
+
 
 namespace NerdsHubAPI.Controller
 {
@@ -18,13 +19,14 @@ namespace NerdsHubAPI.Controller
     {
         private readonly AppDbContext _context;
         private readonly JwtService _jwtService;
-        private readonly IChannelCleanupService _channelCleanupService;
+        private readonly IAccountDeletionService _accountDeletionService;
 
-        public UserController(AppDbContext context, JwtService jwtService, IChannelCleanupService channelCleanupService)
+        public UserController(AppDbContext context, JwtService jwtService, IAccountDeletionService accountDeletionService)
         {
             _context = context;
             _jwtService = jwtService;
-            _channelCleanupService = channelCleanupService;
+            _accountDeletionService = accountDeletionService;
+
         }
 
         // GET: api/users/{id}
@@ -256,24 +258,10 @@ namespace NerdsHubAPI.Controller
         {
             int id = GetUserId();
 
-            var user = await _context.Users
-                .Include(u => u.Channel)
-                    .ThenInclude(c => c!.Videos)
-                        .ThenInclude(v => v.Storage)
-                .FirstOrDefaultAsync(u => u.Id == id);
+            var deleted = await _accountDeletionService.DeleteAccountAsync(id);
 
-            if (user == null)
+            if (!deleted)
                 return NotFound();
-
-            // Delete channel images, video thumbnails, and Mux assets
-            if (user.Channel != null)
-            {
-                await _channelCleanupService.DeleteChannelMediaAsync(user.Channel);
-            }
-
-            // Delete user and all related database records through cascade
-            _context.Users.Remove(user);
-            await _context.SaveChangesAsync();
 
             // Delete authentication cookie
             Response.Cookies.Delete("token", new CookieOptions

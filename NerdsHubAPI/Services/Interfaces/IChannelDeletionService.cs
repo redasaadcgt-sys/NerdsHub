@@ -2,7 +2,7 @@
 
 namespace NerdsHubAPI.Interfaces
 {
-    public interface IChannelCleanupService
+    public interface IChannelDeletionService
     {
         Task DeleteChannelMediaAsync(Channel channel);
     }

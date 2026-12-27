@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { WarningIcon } from "../components/Icons";
 import { accountValidators, validateAccountFields } from "../utils/validations/accountValidation";
 import { useAuth } from "../context/auth/useAuth";
 import { useLocation } from "react-router-dom";
@@ -192,7 +193,7 @@ function SettingsPage() {
         } finally {
             setIsLoggingOut(false);
         }
-    }; 
+    };
 
     const handleDeleteAccount = async () => {
         if (isDeletingAccount) return;
@@ -220,7 +221,7 @@ function SettingsPage() {
     const handleUpdateChannel = (updatedChannel: Channel) => {
         setChannel(updatedChannel);
     };
-     
+
     const handleDeleteChannel = async () => {
         if (!channel || isDeletingChannel) return;
 
@@ -240,9 +241,9 @@ function SettingsPage() {
         }
     };
 
-    const inputClass ="w-full rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-500 outline-none transition-all duration-200 hover:border-gray-400 focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-100";
+    const inputClass = "w-full rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-sm text-gray-900 placeholder:text-gray-500 outline-none transition-all duration-200 hover:border-gray-400 focus:border-purple-500 focus:bg-white focus:ring-4 focus:ring-purple-100";
 
-    const labelClass ="block text-sm font-semibold text-gray-900";
+    const labelClass = "block text-sm font-semibold text-gray-900";
 
     const accountFields = [
         {
@@ -413,6 +414,22 @@ function SettingsPage() {
                         <p className="max-w-2xl text-xs leading-relaxed text-gray-700">
                             Keep your login credentials private. Use a strong password
                             and make sure your personal information stays up to date.
+                        </p>
+                    </div>
+
+                    <div className="h-px bg-gray-200" />
+
+                    {/* Inactive Account Warning */}
+                    <div className="flex items-start gap-3 bg-amber-50/70 px-5 py-4 sm:px-7">
+                        <div className="mt-0.5 shrink-0 text-amber-600">
+                            <WarningIcon />
+                        </div>
+
+                        <p className="text-xs leading-relaxed text-amber-900">
+                            <span className="font-semibold">Account inactivity:</span>{" "}
+                            Accounts that remain inactive for two years may be permanently
+                            deleted, along with their associated data. Log in periodically
+                            to keep your account active.
                         </p>
                     </div>
 
@@ -597,7 +614,7 @@ function SettingsPage() {
                                     >
                                         Delete Channel
                                     </button>
-                                    
+
                                     {showDeleteChannelPopup && (
                                         <DeleteConfirmationModal
                                             title="Delete channel?"
@@ -629,9 +646,9 @@ function SettingsPage() {
                             <button
                                 type="button"
                                 onClick={() => {
-                                     setChannelMode("create");
-                                     setShowEditChannel(true);
-                                 }}
+                                    setChannelMode("create");
+                                    setShowEditChannel(true);
+                                }}
                                 className="mt-6 rounded-xl bg-purple-700 px-7 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-purple-800"
                             >
                                 Create Your Channel

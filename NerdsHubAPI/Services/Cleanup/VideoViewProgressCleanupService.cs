@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Data;
 
-namespace NerdsHubAPI.Services
+namespace NerdsHubAPI.Services.Cleanup
 {
     public class VideoViewProgressCleanupService : BackgroundService
     {

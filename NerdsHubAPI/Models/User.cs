@@ -29,6 +29,8 @@ namespace NerdsHubAPI.Models
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+        public DateTime? LastActive { get; set; }
+
         public Channel? Channel { get; set; }
 
         public ICollection<Comment> Comments { get; set; } = new List<Comment>();

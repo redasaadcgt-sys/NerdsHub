@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using NerdsHubAPI.Data;
 using NerdsHubAPI.Interfaces;
 using NerdsHubAPI.Services;
+using NerdsHubAPI.Services.Cleanup;
 using NerdsHubAPI.Services.Interfaces;
 using NerdsHubAPI.Services.VideoProviders;
 using System.Security.Claims;
@@ -74,13 +75,30 @@ builder.Services
                 ClockSkew = TimeSpan.Zero
             };
 
-        // Read JWT from HTTP-only cookie
+        // Read JWT from HTTP-only cookie and track user activity
         options.Events = new JwtBearerEvents
         {
             OnMessageReceived = context =>
             {
                 context.Token = context.Request.Cookies["token"];
                 return Task.CompletedTask;
+            },
+
+            OnTokenValidated = async context =>
+            {
+                var userIdClaim = context.Principal?
+                    .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+                if (!int.TryParse(userIdClaim, out var userId))
+                    return;
+
+                var dbContext = context.HttpContext.RequestServices
+                    .GetRequiredService<AppDbContext>();
+
+                await dbContext.Users
+                    .Where(u => u.Id == userId)
+                    .ExecuteUpdateAsync(setters => setters
+                        .SetProperty(u => u.LastActive, DateTime.UtcNow));
             }
         };
     });
@@ -89,34 +107,21 @@ builder.Services
 // Authorization
 builder.Services.AddAuthorization();
 
-// Visiblility
-builder.Services.AddScoped<IPolicyService, PolicyService>();
 
-// Register services
+// Services
+
 builder.Services.AddScoped<JwtService>();
+builder.Services.AddScoped<IPolicyService, PolicyService>();
+builder.Services.AddScoped<IRecommendationService, RecommendationService>();
+builder.Services.AddScoped<IImageStorageService, ImageStorageService>();
+builder.Services.AddScoped<IChannelDeletionService, ChannelDeletionService>();
+builder.Services.AddScoped<IAccountDeletionService, AccountDeletionService>();
 
-builder.Services.AddScoped<
-    IRecommendationService,
-    RecommendationService
->();
-
-builder.Services.AddScoped<
-    IImageStorageService,
-    ImageStorageService
->();
-
-builder.Services.AddScoped<
-    IChannelCleanupService,
-    ChannelCleanupService
->();
-
+// Background cleanup services
 builder.Services.AddHostedService<VideoViewProgressCleanupService>();
+builder.Services.AddHostedService<AccountCleanupService>();
 
-// storage (mux)
-builder.Services.AddHttpClient<
-    IVideoProvider,
-    MuxVideoProvider
->();
+builder.Services.AddHttpClient<IVideoProvider, MuxVideoProvider>(); // storage (mux)
 
 
 
