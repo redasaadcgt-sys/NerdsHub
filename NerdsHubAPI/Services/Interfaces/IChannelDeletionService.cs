@@ -1,9 +1,8 @@
 ﻿using NerdsHubAPI.Models;
 
-namespace NerdsHubAPI.Interfaces
+namespace NerdsHubAPI.Services.Interfaces;
+
+public interface IChannelDeletionService
 {
-    public interface IChannelDeletionService
-    {
-        Task DeleteChannelMediaAsync(Channel channel);
-    }
+    Task DeleteChannelMediaAsync(Channel channel);
 }

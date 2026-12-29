@@ -3,8 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Data;
-using NerdsHubAPI.Models;
 using NerdsHubAPI.DTOs;
+using NerdsHubAPI.Models;
+using NerdsHubAPI.Services.Interfaces;
 
 namespace NerdsHubAPI.Controllers
 {
@@ -15,13 +16,13 @@ namespace NerdsHubAPI.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IPolicyService _policyService;
+        private readonly IProfanityFilterService _profanityFilterService;
 
         public CommentController(
-            AppDbContext context,
-            IPolicyService policyService)
-        {
+            AppDbContext context, IPolicyService policyService, IProfanityFilterService profanityFilterService){
             _context = context;
             _policyService = policyService;
+            _profanityFilterService = profanityFilterService;
         }
 
         // GET: api/Comment/video/5
@@ -52,13 +53,22 @@ namespace NerdsHubAPI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateComment([FromBody] CreateCommentDto dto)
         {
-
-            string text = dto.Text.Trim();
-
             int userId = GetUserId();
+
+            // Normalize values
+            string text = dto.Text.Trim();
 
             if (!await _policyService.CanComment(dto.VideoId, userId))
                 return NotFound("Video not found or comments are disabled.");
+
+            // Check comment for profanity
+            if (_profanityFilterService.ContainsProfanity(text))
+            {
+                return BadRequest(new
+                {
+                    message = "Comment contains inappropriate language."
+                });
+            }
 
             var comment = new Comment
             {
@@ -86,9 +96,10 @@ namespace NerdsHubAPI.Controllers
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateComment(int id, [FromBody] UpdateCommentDto dto)
         {
-            string text = dto.Text.Trim();
-
             int userId = GetUserId();
+
+            // Normalize values
+            string text = dto.Text.Trim();
 
             if (!await _policyService.CanEditComment(id, userId))
                 return Forbid();
@@ -98,6 +109,15 @@ namespace NerdsHubAPI.Controllers
 
             if (comment == null)
                 return NotFound("Comment not found.");
+
+            // Check comment for profanity
+            if (_profanityFilterService.ContainsProfanity(text))
+            {
+                return BadRequest(new
+                {
+                    message = "Comment contains inappropriate language."
+                });
+            }
 
             comment.Text = text;
 

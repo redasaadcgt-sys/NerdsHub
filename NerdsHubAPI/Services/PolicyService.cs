@@ -1,6 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Data;
 using NerdsHubAPI.Models;
+using NerdsHubAPI.Services.Interfaces;
+
+namespace NerdsHubAPI.Services;
 
 public class PolicyService : IPolicyService
 {

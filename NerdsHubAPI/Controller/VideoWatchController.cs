@@ -6,6 +6,9 @@ using NerdsHubAPI.Data;
 using NerdsHubAPI.DTOs.VideoViewProgress;
 using NerdsHubAPI.Models;
 using System.Data;
+using NerdsHubAPI.Services.Interfaces;
+
+
 
 namespace NerdsHubAPI.Controllers
 {

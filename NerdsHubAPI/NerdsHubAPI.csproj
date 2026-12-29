@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Data\Profanity\" />
     <Folder Include="wwwroot\uploads\channels\" />
     <Folder Include="wwwroot\uploads\videos\" />
   </ItemGroup>

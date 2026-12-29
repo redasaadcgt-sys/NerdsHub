@@ -1,7 +1,6 @@
-﻿namespace NerdsHubAPI.Services.Interfaces
+﻿namespace NerdsHubAPI.Services.Interfaces;
+
+public interface IAccountDeletionService
 {
-    public interface IAccountDeletionService
-    {
-        Task<bool> DeleteAccountAsync(int userId);
-    }
+    Task<bool> DeleteAccountAsync(int userId);
 }

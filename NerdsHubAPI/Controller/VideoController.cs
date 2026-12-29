@@ -21,15 +21,17 @@ namespace NerdsHubAPI.Controllers
         private readonly IVideoProvider _videoProvider;
         private readonly IPolicyService _policyService;
         private readonly IRecommendationService _recommendationService;
+        private readonly IProfanityFilterService _profanityFilterService;
 
 
-        public VideoController(AppDbContext context, IImageStorageService imageStorage, IVideoProvider videoProvider, IPolicyService policyService, IRecommendationService recommendationService)
+        public VideoController(AppDbContext context, IImageStorageService imageStorage, IVideoProvider videoProvider, IPolicyService policyService, IRecommendationService recommendationService, IProfanityFilterService profanityFilterService)
         {
             _context = context;
             _imageStorage = imageStorage;
             _videoProvider = videoProvider;
             _policyService = policyService;
             _recommendationService = recommendationService;
+            _profanityFilterService = profanityFilterService;
         }
 
         // POST: api/Video
@@ -43,6 +45,32 @@ namespace NerdsHubAPI.Controllers
 
             if (channel == null)
                 return NotFound("You need to create a channel first.");
+
+            // Normalize values
+            var title = dto.Title.Trim();
+
+            var description = string.IsNullOrWhiteSpace(dto.Description)
+                ? null
+                : dto.Description.Trim();
+
+            // Check title for profanity
+            if (_profanityFilterService.ContainsProfanity(title))
+            {
+                return BadRequest(new
+                {
+                    message = "Video title contains inappropriate language."
+                });
+            }
+
+            // Check description for profanity
+            if (!string.IsNullOrWhiteSpace(description) &&
+                _profanityFilterService.ContainsProfanity(description))
+            {
+                return BadRequest(new
+                {
+                    message = "Video description contains inappropriate language."
+                });
+            }
 
             string? thumbnailUrl = null;
 
@@ -63,11 +91,9 @@ namespace NerdsHubAPI.Controllers
                 // Create the NerdsHub video record
                 var video = new Video
                 {
-                    Title = dto.Title.Trim(),
+                    Title = title,
 
-                    Description = string.IsNullOrWhiteSpace(dto.Description)
-                        ? null
-                        : dto.Description.Trim(),
+                    Description = description,
 
                     ThumbnailUrl = thumbnailUrl,
                     IsPublic = dto.IsPublic,

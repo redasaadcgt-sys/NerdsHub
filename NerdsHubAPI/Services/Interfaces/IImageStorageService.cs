@@ -1,20 +1,19 @@
 ﻿
-namespace NerdsHubAPI.Services.Interfaces
+namespace NerdsHubAPI.Services.Interfaces;
+
+public enum ImageStorageLocation
 {
-    public enum ImageStorageLocation
-    {
-        ChannelAvatar,
-        ChannelBanner,
-        VideoThumbnail
-    }
+    ChannelAvatar,
+    ChannelBanner,
+    VideoThumbnail
+}
 
-    public interface IImageStorageService
-    {
-        Task<string?> SaveAsync(
-            IFormFile? file,
-            ImageStorageLocation location
-        );
+public interface IImageStorageService
+{
+    Task<string?> SaveAsync(
+        IFormFile? file,
+        ImageStorageLocation location
+    );
 
-        Task DeleteAsync(string? imageUrl);
-    }
+    Task DeleteAsync(string? imageUrl);
 }

@@ -2,6 +2,9 @@
 using NerdsHubAPI.Models;
 using NerdsHubAPI.Data;
 using NerdsHubAPI.Common;
+using NerdsHubAPI.Services.Interfaces;
+
+namespace NerdsHubAPI.Services;
 
 public class RecommendationService : IRecommendationService
 {

@@ -1,9 +1,9 @@
-﻿
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Data;
 using NerdsHubAPI.Models;
+using NerdsHubAPI.Services.Interfaces;
 
 namespace NerdsHubAPI.Controllers
 {

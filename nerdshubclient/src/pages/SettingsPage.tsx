@@ -320,7 +320,7 @@ function SettingsPage() {
                                 </p>
                             </div>
 
-                            <span className="w-fit rounded-full border border-purple-200 bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-800">
+                            <span className="text-sm font-medium text-purple-700">
                                 Personal Account
                             </span>
                         </div>

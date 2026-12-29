@@ -1,6 +1,8 @@
 ﻿using NerdsHubAPI.Common;
 using NerdsHubAPI.Models;
 
+namespace NerdsHubAPI.Services.Interfaces;
+
 public interface IRecommendationService
 {
     Task<List<VideoResponseDto>> GetVideosAsync(

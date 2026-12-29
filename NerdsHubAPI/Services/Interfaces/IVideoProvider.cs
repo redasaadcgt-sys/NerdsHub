@@ -1,18 +1,17 @@
-﻿namespace NerdsHubAPI.Services.Interfaces
+﻿namespace NerdsHubAPI.Services.Interfaces;
+
+public interface IVideoProvider
 {
-    public interface IVideoProvider
-    {
-        Task<VideoUploadResult> CreateUploadAsync(bool isPublic);
+    Task<VideoUploadResult> CreateUploadAsync(bool isPublic);
 
-        Task DeleteAssetAsync(string assetId);
+    Task DeleteAssetAsync(string assetId);
 
-        Task CancelUploadAsync(string uploadId);
-    }
+    Task CancelUploadAsync(string uploadId);
+}
 
-    public class VideoUploadResult
-    {
-        public string UploadId { get; set; } = string.Empty;
+public class VideoUploadResult
+{
+    public string UploadId { get; set; } = string.Empty;
 
-        public string UploadUrl { get; set; } = string.Empty;
-    }
+    public string UploadUrl { get; set; } = string.Empty;
 }

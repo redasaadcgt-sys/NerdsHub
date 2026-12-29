@@ -126,6 +126,10 @@ Now, incoming webhook traffic from Mux can reach your local backend through ngro
 
 This project currently uses Fiber (Three.js), which has a dependency warning. Hopefully, it will be resolved in future updates of the library.
 
+### Content Moderation Notice
+
+The backend includes a `Data/Profanity` folder containing profanity word lists in multiple languages. These files contain offensive and inappropriate language and are used by the backend's content moderation system to detect potentially inappropriate content.
+
 ## Future Development
 
 I am experimenting with other features, so expect more third-party tools and integrations in the future.

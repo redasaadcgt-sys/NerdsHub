@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Controllers;
 using NerdsHubAPI.Data;
 using NerdsHubAPI.DTOs.Channel;
-using NerdsHubAPI.Interfaces;
 using NerdsHubAPI.Models;
 using NerdsHubAPI.Services.Interfaces;
 
@@ -20,14 +19,15 @@ namespace NerdsHubAPI.Controller
         private readonly IImageStorageService _imageStorage;
         private readonly IPolicyService _policyService;
         private readonly IChannelDeletionService _channelDeletionService;
+        private readonly IProfanityFilterService _profanityFilterService;
 
-        public ChannelController(AppDbContext context, IImageStorageService imageStorage, IPolicyService policyService, IChannelDeletionService channelDeletionService)
+        public ChannelController(AppDbContext context, IImageStorageService imageStorage, IPolicyService policyService, IChannelDeletionService channelDeletionService, IProfanityFilterService profanityFilterService)
         {
             _context = context;
             _imageStorage = imageStorage;
             _policyService = policyService;
             _channelDeletionService = channelDeletionService;
-
+            _profanityFilterService = profanityFilterService;
         }
 
         // GET: api/Channel
@@ -81,6 +81,32 @@ namespace NerdsHubAPI.Controller
         {
             int userId = GetUserId();
 
+            // Normalize values
+            var channelName = dto.ChannelName.Trim().ToLowerInvariant();
+
+            var description = string.IsNullOrWhiteSpace(dto.Description)
+                ? null
+                : dto.Description.Trim();
+
+            // Check channel name for profanity
+            if (_profanityFilterService.ContainsProfanity(channelName))
+            {
+                return BadRequest(new
+                {
+                    message = "Channel name contains inappropriate language."
+                });
+            }
+
+            // Check description for profanity
+            if (!string.IsNullOrWhiteSpace(description) &&
+                _profanityFilterService.ContainsProfanity(description))
+            {
+                return BadRequest(new
+                {
+                    message = "Channel description contains inappropriate language."
+                });
+            }
+
             bool alreadyHasChannel = await _context.Channels
                 .AnyAsync(c => c.UserId == userId);
 
@@ -91,8 +117,6 @@ namespace NerdsHubAPI.Controller
                     message = "You already have a channel."
                 });
             }
-
-            var channelName = dto.ChannelName.Trim().ToLowerInvariant();
 
             bool nameExists = await _context.Channels.AnyAsync(c =>
                 c.ChannelName == channelName);
@@ -126,9 +150,7 @@ namespace NerdsHubAPI.Controller
                 {
                     ChannelName = channelName,
 
-                    Description = string.IsNullOrWhiteSpace(dto.Description)
-                        ? null
-                        : dto.Description.Trim(),
+                    Description = description,
 
                     AvatarUrl = avatarUrl,
                     BannerUrl = bannerUrl,
@@ -184,10 +206,37 @@ namespace NerdsHubAPI.Controller
             if (channel.UserId != userId)
                 return Forbid();
 
-            // Update channel name
-            if (updatedChannel.ChannelName != null)
+            // Normalize values
+            var channelName = updatedChannel.ChannelName?.Trim().ToLowerInvariant();
+
+            var description = string.IsNullOrWhiteSpace(updatedChannel.Description)
+                ? null
+                : updatedChannel.Description.Trim();
+
+            // Check channel name for profanity
+            if (channelName != null &&
+                _profanityFilterService.ContainsProfanity(channelName))
             {
-                var channelName = updatedChannel.ChannelName.Trim().ToLowerInvariant();
+                return BadRequest(new
+                {
+                    message = "Channel name contains inappropriate language."
+                });
+            }
+
+            // Check description for profanity
+            if (updatedChannel.Description != null &&
+                !string.IsNullOrWhiteSpace(description) &&
+                _profanityFilterService.ContainsProfanity(description))
+            {
+                return BadRequest(new
+                {
+                    message = "Channel description contains inappropriate language."
+                });
+            }
+
+            // Update channel name
+            if (channelName != null)
+            {
 
                 bool nameExists = await _context.Channels.AnyAsync(c =>
                     c.Id != id && c.ChannelName == channelName);
@@ -206,9 +255,7 @@ namespace NerdsHubAPI.Controller
             // Update description
             if (updatedChannel.Description != null)
             {
-                channel.Description = string.IsNullOrWhiteSpace(updatedChannel.Description)
-                    ? null
-                    : updatedChannel.Description.Trim();
+                channel.Description = description;
             }
 
             // Store old image URLs

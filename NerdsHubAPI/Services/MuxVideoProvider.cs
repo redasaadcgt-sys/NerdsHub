@@ -2,123 +2,122 @@
 using System.Text;
 using NerdsHubAPI.Services.Interfaces;
 
-namespace NerdsHubAPI.Services.VideoProviders
+namespace NerdsHubAPI.Services;
+
+public class MuxVideoProvider : IVideoProvider
 {
-    public class MuxVideoProvider : IVideoProvider
+    private readonly HttpClient _httpClient;
+    private readonly string _tokenId;
+    private readonly string _tokenSecret;
+    private readonly string _corsOrigin;
+
+    public MuxVideoProvider(
+        HttpClient httpClient,
+        IConfiguration configuration)
     {
-        private readonly HttpClient _httpClient;
-        private readonly string _tokenId;
-        private readonly string _tokenSecret;
-        private readonly string _corsOrigin;
+        _httpClient = httpClient;
 
-        public MuxVideoProvider(
-            HttpClient httpClient,
-            IConfiguration configuration)
+        _tokenId = configuration["Mux:TokenId"]
+            ?? throw new InvalidOperationException(
+                "Mux TokenId is missing.");
+
+        _tokenSecret = configuration["Mux:TokenSecret"]
+            ?? throw new InvalidOperationException(
+                "Mux TokenSecret is missing.");
+
+        _corsOrigin = configuration["Mux:CorsOrigin"]
+            ?? throw new InvalidOperationException(
+                "Mux CorsOrigin is missing.");
+
+        _httpClient.BaseAddress =
+            new Uri("https://api.mux.com/video/v1/");
+    }
+
+    public async Task<VideoUploadResult> CreateUploadAsync(bool isPublic)
+    {
+        var requestBody = new
         {
-            _httpClient = httpClient;
-
-            _tokenId = configuration["Mux:TokenId"]
-                ?? throw new InvalidOperationException(
-                    "Mux TokenId is missing.");
-
-            _tokenSecret = configuration["Mux:TokenSecret"]
-                ?? throw new InvalidOperationException(
-                    "Mux TokenSecret is missing.");
-
-            _corsOrigin = configuration["Mux:CorsOrigin"]
-                ?? throw new InvalidOperationException(
-                    "Mux CorsOrigin is missing.");
-
-            _httpClient.BaseAddress =
-                new Uri("https://api.mux.com/video/v1/");
-        }
-
-        public async Task<VideoUploadResult> CreateUploadAsync(bool isPublic)
-        {
-            var requestBody = new
+            cors_origin = _corsOrigin,
+            new_asset_settings = new
             {
-                cors_origin = _corsOrigin,
-                new_asset_settings = new
+                playback_policies = new[]
                 {
-                    playback_policies = new[]
-                    {
-                        isPublic ? "public" : "signed"
-                    },
-                    video_quality = "basic"
-                }
-            };
+                    isPublic ? "public" : "signed"
+                },
+                video_quality = "basic"
+            }
+        };
 
-            using var request = CreateRequest(
-                HttpMethod.Post,
-                "uploads");
+        using var request = CreateRequest(
+            HttpMethod.Post,
+            "uploads");
 
-            request.Content = JsonContent.Create(requestBody);
+        request.Content = JsonContent.Create(requestBody);
 
-            using var response = await _httpClient.SendAsync(request);
+        using var response = await _httpClient.SendAsync(request);
 
-            response.EnsureSuccessStatusCode();
+        response.EnsureSuccessStatusCode();
 
-            var result = await response.Content.ReadFromJsonAsync<MuxUploadResponse>();
+        var result = await response.Content.ReadFromJsonAsync<MuxUploadResponse>();
 
-            if (result?.Data == null)
-                throw new InvalidOperationException(
-                    "Mux did not return upload information.");
+        if (result?.Data == null)
+            throw new InvalidOperationException(
+                "Mux did not return upload information.");
 
-            return new VideoUploadResult
-            {
-                UploadId = result.Data.Id,
-                UploadUrl = result.Data.Url
-            };
-        }
-
-        public async Task DeleteAssetAsync(string assetId)
+        return new VideoUploadResult
         {
-            using var request = CreateRequest(
-                HttpMethod.Delete,
-                $"assets/{Uri.EscapeDataString(assetId)}");
+            UploadId = result.Data.Id,
+            UploadUrl = result.Data.Url
+        };
+    }
 
-            using var response = await _httpClient.SendAsync(request);
+    public async Task DeleteAssetAsync(string assetId)
+    {
+        using var request = CreateRequest(
+            HttpMethod.Delete,
+            $"assets/{Uri.EscapeDataString(assetId)}");
 
-            response.EnsureSuccessStatusCode();
-        }
+        using var response = await _httpClient.SendAsync(request);
 
-        public async Task CancelUploadAsync(string uploadId)
-        {
-            using var request = CreateRequest(
-                HttpMethod.Delete,
-                $"uploads/{Uri.EscapeDataString(uploadId)}");
+        response.EnsureSuccessStatusCode();
+    }
 
-            using var response = await _httpClient.SendAsync(request);
+    public async Task CancelUploadAsync(string uploadId)
+    {
+        using var request = CreateRequest(
+            HttpMethod.Delete,
+            $"uploads/{Uri.EscapeDataString(uploadId)}");
 
-            response.EnsureSuccessStatusCode();
-        }
+        using var response = await _httpClient.SendAsync(request);
 
-        private HttpRequestMessage CreateRequest(HttpMethod method, string endpoint)
-        {
-            var request = new HttpRequestMessage(method, endpoint);
+        response.EnsureSuccessStatusCode();
+    }
 
-            var credentials = Convert.ToBase64String(
-                Encoding.UTF8.GetBytes(
-                    $"{_tokenId}:{_tokenSecret}"));
+    private HttpRequestMessage CreateRequest(HttpMethod method, string endpoint)
+    {
+        var request = new HttpRequestMessage(method, endpoint);
 
-            request.Headers.Authorization =
-                new AuthenticationHeaderValue(
-                    "Basic",
-                    credentials);
+        var credentials = Convert.ToBase64String(
+            Encoding.UTF8.GetBytes(
+                $"{_tokenId}:{_tokenSecret}"));
 
-            return request;
-        }
+        request.Headers.Authorization =
+            new AuthenticationHeaderValue(
+                "Basic",
+                credentials);
 
-        private class MuxUploadResponse
-        {
-            public MuxUploadData? Data { get; set; }
-        }
+        return request;
+    }
 
-        private class MuxUploadData
-        {
-            public string Id { get; set; } = string.Empty;
+    private class MuxUploadResponse
+    {
+        public MuxUploadData? Data { get; set; }
+    }
 
-            public string Url { get; set; } = string.Empty;
-        }
+    private class MuxUploadData
+    {
+        public string Id { get; set; } = string.Empty;
+
+        public string Url { get; set; } = string.Empty;
     }
 }

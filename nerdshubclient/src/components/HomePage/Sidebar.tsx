@@ -118,7 +118,7 @@ function Sidebar({
                                     {item.name}
                                 </button>
 
-                                {item.name === "Your channel" && !loading && !isLoggedIn && (
+                                {!loading && !isLoggedIn && (
                                     <span className="absolute right-2 bottom-full mb-2
                                                      whitespace-nowrap
                                                      bg-purple-100 text-purple-800

@@ -20,13 +20,14 @@ namespace NerdsHubAPI.Controller
         private readonly AppDbContext _context;
         private readonly JwtService _jwtService;
         private readonly IAccountDeletionService _accountDeletionService;
+        private readonly IProfanityFilterService _profanityFilterService;
 
-        public UserController(AppDbContext context, JwtService jwtService, IAccountDeletionService accountDeletionService)
+        public UserController(AppDbContext context, JwtService jwtService, IAccountDeletionService accountDeletionService, IProfanityFilterService profanityFilterService)
         {
             _context = context;
             _jwtService = jwtService;
             _accountDeletionService = accountDeletionService;
-
+            _profanityFilterService = profanityFilterService;
         }
 
         // GET: api/users/{id}
@@ -58,6 +59,16 @@ namespace NerdsHubAPI.Controller
             request.Name = request.Name.Trim();
             request.Username = request.Username.Trim().ToLowerInvariant();
             request.Email = request.Email.Trim().ToLowerInvariant();
+
+            // Check for profanity
+            if (_profanityFilterService.ContainsProfanity(request.Name) ||
+                _profanityFilterService.ContainsProfanity(request.Username))
+            {
+                return BadRequest(new
+                {
+                    message = "Name or username contains inappropriate language."
+                });
+            }
 
             // Check if email already exists
             var emailExists = await _context.Users
@@ -215,14 +226,38 @@ namespace NerdsHubAPI.Controller
             if (user == null)
                 return NotFound();
 
+            // Normalize values
+            var name = updatedUser.Name?.Trim();
+            var username = updatedUser.Username?.Trim().ToLowerInvariant();
+            var email = updatedUser.Email?.Trim().ToLowerInvariant();
+
+            // Check name for profanity
+            if (!string.IsNullOrWhiteSpace(name) &&
+                _profanityFilterService.ContainsProfanity(name))
+            {
+                return BadRequest(new
+                {
+                    message = "Name contains inappropriate language."
+                });
+            }
+
+            // Check username for profanity
+            if (!string.IsNullOrWhiteSpace(username) &&
+                _profanityFilterService.ContainsProfanity(username))
+            {
+                return BadRequest(new
+                {
+                    message = "Username contains inappropriate language."
+                });
+            }
+
             // Update name
-            if (!string.IsNullOrWhiteSpace(updatedUser.Name))
-                user.Name = updatedUser.Name.Trim();
+            if (!string.IsNullOrWhiteSpace(name))
+                user.Name = name;
 
             // Update username
-            if (!string.IsNullOrWhiteSpace(updatedUser.Username))
+            if (!string.IsNullOrWhiteSpace(username))
             {
-                var username = updatedUser.Username.Trim().ToLowerInvariant();
 
                 var usernameExists = await _context.Users.AnyAsync(u =>
                     u.Id != id && u.Username == username);
@@ -234,9 +269,8 @@ namespace NerdsHubAPI.Controller
             }
 
             // Update email
-            if (!string.IsNullOrWhiteSpace(updatedUser.Email))
+            if (!string.IsNullOrWhiteSpace(email))
             {
-                var email = updatedUser.Email.Trim().ToLowerInvariant();
 
                 var emailExists = await _context.Users.AnyAsync(u =>
                     u.Id != id && u.Email == email);

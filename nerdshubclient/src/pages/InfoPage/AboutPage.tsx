@@ -3,66 +3,58 @@ import InfoPageLayout from "../../components/InfoPage/InfoPageLayout";
 const topics = [
     {
         title: "Tutorials & Learning",
-        description:
-            "Learn through practical tutorials, step-by-step walkthroughs, and focused courses covering programming languages, frameworks, and development tools.",
+        description:"Learn through practical tutorials, step-by-step walkthroughs, and focused courses covering programming languages, frameworks, and development tools.",
     },
     {
         title: "Problem Solving",
-        description:
-            "Explore real-world programming challenges, debugging sessions, bug fixes, and practical explanations that help developers understand how problems are solved.",
+        description:"Explore real-world programming challenges, debugging sessions, bug fixes, and practical explanations that help developers understand how problems are solved.",
     },
     {
         title: "Knowledge Sharing",
-        description:
-            "Share your experience, demonstrate useful techniques, discuss code improvements, and contribute solutions that help other developers grow.",
+        description:"Share your experience, demonstrate useful techniques, discuss code improvements, and contribute solutions that help other developers grow.",
     },
     {
         title: "Developer Community",
-        description:
-            "Connect with developers, exchange ideas, discuss technical topics, and learn from different perspectives and development experiences.",
+        description:"Connect with developers, exchange ideas, discuss technical topics, and learn from different perspectives and development experiences.",
     },
 ];
 
 const features = [
     {
         title: "Video Discovery & Recommendations",
-        description:
-            "Discover programming content through personalized recommendations, trending videos, related videos, and an algorithm that helps surface relevant content.",
+        description:"Discover programming content through personalized recommendations, trending videos, related videos, and an algorithm that helps surface relevant content.",
     },
     {
         title: "Video Search",
-        description:
-            "Search for videos and find tutorials, technical walkthroughs, and other programming-related content.",
+        description:"Search for videos and find tutorials, technical walkthroughs, and other programming-related content.",
     },
     {
         title: "Video Upload & Playback",
-        description:
-            "Upload and watch programming videos, track video views, and explore content shared by other developers.",
+        description:"Upload and watch programming videos, track video views, and explore content shared by other developers.",
     },
     {
         title: "Channels & Creator Pages",
-        description:
-            "Explore creator pages, discover their published videos, and learn more about the developers behind the content.",
+        description:"Explore creator pages, discover their published videos, and learn more about the developers behind the content.",
     },
     {
         title: "Subscriptions",
-        description:
-            "Subscribe to creators and keep up with the content they publish.",
+        description:"Subscribe to creators and keep up with the content they publish.",
     },
     {
         title: "Community Engagement",
-        description:
-            "Like or dislike videos, post comments, and react to comments. Comment reactions also help determine the order in which comments are displayed.",
+        description:"Like or dislike videos, post comments, and react to comments. Comment reactions also help determine the order in which comments are displayed.",
+    },
+    {
+        title: "Content Moderation",
+        description: "Automatically detect inappropriate language in usernames, channel information, video titles and descriptions, and comments to help maintain a respectful community.",
     },
     {
         title: "Watch & Liked History",
-        description:
-            "Keep track of previously watched videos and revisit videos you've liked.",
+        description:"Keep track of previously watched videos and revisit videos you've liked.",
     },
     {
         title: "Explore Without an Account",
-        description:
-            "Browse videos, discover creators, and explore the platform without signing in. Certain interactions require an account.",
+        description:"Browse videos, discover creators, and explore the platform without signing in. Certain interactions require an account.",
     },
 ];
 

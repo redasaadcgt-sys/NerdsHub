@@ -1,5 +1,7 @@
 ﻿using NerdsHubAPI.Models;
 
+namespace NerdsHubAPI.Services.Interfaces;
+
 public interface IPolicyService
 {
     Task<bool> CanViewChannel(int channelId, int? userId);

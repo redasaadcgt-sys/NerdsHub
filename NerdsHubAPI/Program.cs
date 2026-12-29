@@ -1,15 +1,15 @@
-
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using NerdsHubAPI.Data;
-using NerdsHubAPI.Interfaces;
 using NerdsHubAPI.Services;
 using NerdsHubAPI.Services.Cleanup;
 using NerdsHubAPI.Services.Interfaces;
-using NerdsHubAPI.Services.VideoProviders;
 using System.Security.Claims;
 using System.Text;
+using NerdsHubAPI.Services.Profanity;
+using NerdsHubAPI.Services.Profanity.Providers;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -117,6 +117,10 @@ builder.Services.AddScoped<IImageStorageService, ImageStorageService>();
 builder.Services.AddScoped<IChannelDeletionService, ChannelDeletionService>();
 builder.Services.AddScoped<IAccountDeletionService, AccountDeletionService>();
 
+// Profanity filtering
+builder.Services.AddSingleton<IProfanityWordProvider, TextFileProfanityWordProvider>();
+builder.Services.AddSingleton<IProfanityFilterService, ProfanityFilterService>();
+
 // Background cleanup services
 builder.Services.AddHostedService<VideoViewProgressCleanupService>();
 builder.Services.AddHostedService<AccountCleanupService>();
@@ -139,6 +143,15 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// Initialize profanity filter
+using (var scope = app.Services.CreateScope())
+{
+    var profanityFilter = scope.ServiceProvider
+        .GetRequiredService<IProfanityFilterService>();
+
+    await profanityFilter.InitializeAsync();
+}
 
 if (app.Environment.IsDevelopment())
 {

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Data;
 using NerdsHubAPI.DTOs;
 using NerdsHubAPI.Models;
+using NerdsHubAPI.Services.Interfaces;
 
 namespace NerdsHubAPI.Controllers
 {
