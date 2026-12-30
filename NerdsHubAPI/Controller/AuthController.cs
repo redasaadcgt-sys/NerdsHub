@@ -1,12 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
+using NerdsHubAPI.Controllers;
 using NerdsHubAPI.Data;
+
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController : ControllerBase
+public class AuthController : BaseController
 {
     private readonly AppDbContext _context;
 
@@ -20,13 +21,10 @@ public class AuthController : ControllerBase
     [HttpGet("me")]
     public async Task<IActionResult> Me()
     {
-        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-        if (!int.TryParse(userId, out var id))
-            return Unauthorized();
+        var userId = GetUserId();
 
         var user = await _context.Users
-            .Where(u => u.Id == id)
+            .Where(u => u.Id == userId)
             .Select(UserMappings.ToResponse())
             .FirstOrDefaultAsync();
 

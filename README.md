@@ -46,6 +46,24 @@ npm install
 ```bash
 dotnet restore
 ```
+### Backend Unit Tests
+
+The project includes a test project (`NerdsHubAPI.Tests`) containing unit tests for backend services.
+
+To set up the test project, navigate to the solution's root directory and run:
+
+```bash
+dotnet add NerdsHubAPI.Tests reference NerdsHubAPI/NerdsHubAPI.csproj
+```
+(Run this command only if the test project doesn't already reference the API project.)
+
+To run the tests:
+
+```bash
+dotnet test
+```
+
+This will build the projects and execute the available tests, displaying the results in the terminal.
 
 ### Setting Up User Secrets
 
