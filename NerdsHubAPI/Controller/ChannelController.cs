@@ -195,16 +195,12 @@ namespace NerdsHubAPI.Controller
         [HttpPatch("{id:int}")]
         public async Task<IActionResult> UpdateChannel(int id, [FromForm] UpdateChannelDto updatedChannel)
         {
-            var channel = await _context.Channels.FindAsync(id);
+            var userId = GetUserId();
 
-            if (channel == null)
+            if (!await _policyService.CanEditChannel(id, userId))
                 return NotFound();
 
-            // Check authorization
-            int userId = GetUserId();
-
-            if (channel.UserId != userId)
-                return Forbid();
+            var channel = await _context.Channels.FindAsync(id);
 
             // Normalize values
             var channelName = updatedChannel.ChannelName?.Trim().ToLowerInvariant();

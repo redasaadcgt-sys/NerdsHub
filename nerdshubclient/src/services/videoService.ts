@@ -65,6 +65,16 @@ export const getVideoById = async (id: number): Promise<Video | null> => {
     }
 };
 
+// PATCH: Update video visibility
+export const updateVideoVisibility = async (
+    id: number,
+    isPublic: boolean
+): Promise<void> => {
+    await api.patch(`/Video/${id}/visibility`, {
+        isPublic
+    });
+};
+
 // GET: Get the authenticated user's videos
 export const getMyVideos = async (): Promise<Video[]> => {
     const response = await api.get<Video[]>("/Video/my-videos");

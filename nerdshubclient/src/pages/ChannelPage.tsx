@@ -250,11 +250,7 @@ function ChannelPage() {
 
     // Wait for the requested channel to load
     if (loadingChannel) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-[#F5F3FF]">
-                <p className="text-gray-500">Loading channel...</p>
-            </div>
-        );
+        return <Loading fullScreen message="Loading channel..." />;
     }
 
     // Channel doesn't exist

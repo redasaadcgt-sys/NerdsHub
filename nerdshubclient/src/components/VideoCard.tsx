@@ -1,30 +1,39 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import type { Video } from "../types/Video";
+import { LockIcon } from "./Icons";
 import Avatar from "./Avatar";
 import { useAuth } from "../context/auth/useAuth";
 import { formatCount, formatTimeAgo, formatDuration } from "../utils/formats";
 import { getImageUrl } from "../utils/imageUrl";
 
 import { ReactionType } from "../types/VideoReaction";
-import { setVideoReaction, removeVideoReaction } from "../services/videoReactionService";
 
+import { setVideoReaction, removeVideoReaction } from "../services/videoReactionService";
+import { updateVideoVisibility } from "../services/videoService";
+import UpdateVideoVisibilityModal from "./video/UpdateVideoVisibilityModal";
 
 interface VideoCardProps {
     video: Video;
     onClick?: () => void;
     showCreator?: boolean;
+    onVisibilityChange?: (videoId: number, isPublic: boolean) => void;
+    canManageVisibility?: boolean;
 }
 
-function VideoCard({ video, onClick, showCreator = true }: VideoCardProps) {
+function VideoCard({ video, onClick, showCreator = true, onVisibilityChange, canManageVisibility = false }: VideoCardProps) {
 
-    const { user, isLoggedIn } = useAuth();
+    const { isLoggedIn } = useAuth();
 
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const [isLiked, setIsLiked] = useState(video.userReaction === ReactionType.Like);
     const [isReacting, setIsReacting] = useState(false);
-    const isVideoOwner = isLoggedIn && Number(user?.id) === Number(video.videoOwnerId);
+
+    const [isPublic, setIsPublic] = useState(video.isPublic);
+    const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false);
+    const [showVisibilityPopup, setShowVisibilityPopup] = useState(false);
+
 
     const menuRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
@@ -55,6 +64,22 @@ function VideoCard({ video, onClick, showCreator = true }: VideoCardProps) {
             console.error("Failed to update video reaction:", error);
         } finally {
             setIsReacting(false);
+        }
+    };
+
+    const handleUpdateVisibility = async () => {
+        try {
+            setIsUpdatingVisibility(true);
+
+            await updateVideoVisibility(video.id, isPublic);
+
+            onVisibilityChange?.(video.id, isPublic);
+
+            setShowVisibilityPopup(false);
+        } catch (error) {
+            console.error("Failed to update video visibility:", error);
+        } finally {
+            setIsUpdatingVisibility(false);
         }
     };
 
@@ -170,7 +195,7 @@ function VideoCard({ video, onClick, showCreator = true }: VideoCardProps) {
                 </div>
 
                 {/* Options menu */}
-                {isLoggedIn && !isVideoOwner &&(
+                {isLoggedIn && (
                     <div
                     className="relative self-start"
                     ref={menuRef}
@@ -187,30 +212,63 @@ function VideoCard({ video, onClick, showCreator = true }: VideoCardProps) {
                         ⋮
                     </button>
 
-                    {/* Dropdown popup */}
-                    {isMenuOpen && (
-                        <div className="absolute bottom-full right-0 mb-2 w-40 bg-[#F5F0FA] border border-[#D8C4EA] rounded-xl shadow-[0_8px_25px_rgba(95,42,140,0.18)] p-1.5 z-50">
-                            <button
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleLike();
-                                    setIsMenuOpen(false);
-                                }}
-                                disabled={isReacting}
-                                className="action-button flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-gray-800 hover:bg-[#EAE0F3] hover:text-[#5F2A8C]"                            >
+                        {isMenuOpen && (
+                            <div className="absolute bottom-full right-0 mb-2 w-40 bg-[#F5F0FA] border border-[#D8C4EA] rounded-xl shadow-[0_8px_25px_rgba(95,42,140,0.18)] p-1.5 z-50">
 
-                                <span className="text-[#5F2A8C]">
-                                    {isLiked ? "♥" : "♡"}
-                                </span>
+                                {canManageVisibility ? (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setIsPublic(video.isPublic);
+                                            setShowVisibilityPopup(true);
+                                            setIsMenuOpen(false);
+                                        }}
+                                        className="flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-gray-800 hover:bg-[#EAE0F3] hover:text-[#5F2A8C]"
+                                    >
+                                        <LockIcon />
+                                        Visibility
+                                    </button>
+                                ) : (
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleLike();
+                                            setIsMenuOpen(false);
+                                        }}
+                                        disabled={isReacting}
+                                        className="action-button flex items-center gap-2 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-gray-800 hover:bg-[#EAE0F3] hover:text-[#5F2A8C]"
+                                    >
+                                        <span className="text-[#5F2A8C]">
+                                            {isLiked ? "♥" : "♡"}
+                                        </span>
 
-                                {isLiked ? "Unlike video" : "Like video"}
-                            </button>
-                        </div>
+                                        {isLiked ? "Unlike video" : "Like video"}
+                                    </button>
+                                )}
+
+                            </div>
                         )}
                 </div>
                 )}
+
             </div>
+
+            {showVisibilityPopup && (
+                <UpdateVideoVisibilityModal
+                    isPublic={isPublic}
+                    isUpdating={isUpdatingVisibility}
+                    hasChanges={isPublic !== video.isPublic}
+                    onToggle={() => setIsPublic(previous => !previous)}
+                    onSave={handleUpdateVisibility}
+                    onCancel={() => {
+                        setIsPublic(video.isPublic);
+                        setShowVisibilityPopup(false);
+                    }}
+                />
+            )}
+
         </article>
+
     );
 }
 

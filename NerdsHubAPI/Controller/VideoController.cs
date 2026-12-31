@@ -24,6 +24,12 @@ namespace NerdsHubAPI.Controllers
         private readonly IProfanityFilterService _profanityFilterService;
 
 
+        private const int DiscoverFeedSize = 50;
+        private const int TrendingFeedSize = 50;
+        private const int RelatedFeedSize = 30;
+        private const int TrendingSuggestionsFeedSize = 25;
+
+
         public VideoController(AppDbContext context, IImageStorageService imageStorage, IVideoProvider videoProvider, IPolicyService policyService, IRecommendationService recommendationService, IProfanityFilterService profanityFilterService)
         {
             _context = context;
@@ -157,6 +163,30 @@ namespace NerdsHubAPI.Controllers
             return Ok(video);
         }
 
+        // PATCH: api/Video/{id}/visibility
+        [HttpPatch("{id:int}/visibility")]
+        public async Task<IActionResult> UpdateVideoVisibility(int id, [FromBody] UpdateVideoVisibilityDto dto)
+        {
+            var userId = GetUserId();
+
+            if (!await _policyService.CanManageVideo(id, userId))
+                return NotFound("Video not found.");
+
+            var video = await _context.Videos
+                .FirstAsync(v => v.Id == id);
+
+            video.IsPublic = dto.IsPublic;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Video visibility updated successfully.",
+                videoId = video.Id,
+                isPublic = video.IsPublic
+            });
+        }
+
         // GET: api/Video/my-videos
         [HttpGet("my-videos")]
         public async Task<IActionResult> GetMyVideos()
@@ -247,8 +277,6 @@ namespace NerdsHubAPI.Controllers
                 ? GetUserId()
                 : null;
 
-            const int suggestionSize = 25;
-
             var eligibleVideos = _policyService.GetViewableVideos(userId);
 
             var sources = new List<RecommendationSource>
@@ -263,7 +291,7 @@ namespace NerdsHubAPI.Controllers
 
             var videos = await _recommendationService.GetVideosAsync(
                 eligibleVideos,
-                suggestionSize,
+                TrendingSuggestionsFeedSize,
                 userId,
                 sources);
 
@@ -307,10 +335,10 @@ namespace NerdsHubAPI.Controllers
                 ? GetUserId()
                 : null;
 
-            const int feedSize = 50;
 
             // Get videos the user can view and that are ready for playback
             var eligibleVideos = _policyService.GetViewableVideos(userId);
+
 
             // ANONYMOUS USERS
             if (userId == null)
@@ -327,7 +355,7 @@ namespace NerdsHubAPI.Controllers
 
                 var anonymousVideos = await _recommendationService.GetVideosAsync(
                     eligibleVideos,
-                    feedSize,
+                    DiscoverFeedSize,
                     null,
                     anonymousSources);
 
@@ -380,13 +408,13 @@ namespace NerdsHubAPI.Controllers
             // Generate recommendations
             var result = await _recommendationService.GetVideosAsync(
                 unseenVideos,
-                feedSize,
+                DiscoverFeedSize,
                 userId,
                 sources);
 
             // If there aren't enough unseen videos, fill remaining slots
             // with previously watched videos.
-            int remaining = feedSize - result.Count;
+            int remaining = DiscoverFeedSize - result.Count;
 
             if (remaining > 0)
             {
@@ -419,8 +447,6 @@ namespace NerdsHubAPI.Controllers
                 ? GetUserId()
                 : null;
 
-            const int feedSize = 50;
-
             var eligibleVideos = _policyService.GetViewableVideos(userId);
 
             var sources = new List<RecommendationSource>
@@ -452,7 +478,7 @@ namespace NerdsHubAPI.Controllers
 
             var result = await _recommendationService.GetVideosAsync(
                 eligibleVideos,
-                feedSize,
+                TrendingFeedSize,
                 userId,
                 sources);
 
@@ -468,7 +494,6 @@ namespace NerdsHubAPI.Controllers
                 ? GetUserId()
                 : null;
 
-            const int feedSize = 30;
 
             // Make sure the current video is viewable and ready
             if (!await _policyService.CanViewVideo(id, userId))
@@ -503,7 +528,7 @@ namespace NerdsHubAPI.Controllers
 
             var result = await _recommendationService.GetVideosAsync(
                 eligibleVideos,
-                feedSize,
+                RelatedFeedSize,
                 userId,
                 sources);
 

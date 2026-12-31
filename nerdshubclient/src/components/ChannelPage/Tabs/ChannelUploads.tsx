@@ -49,6 +49,18 @@ function ChannelUploads({ channelId, isOwner, refreshTrigger }: ChannelUploadsPr
         );
     };
 
+    const handleVisibilityChange = (videoId: number, isPublic: boolean) => {
+        if (!isOwner) return;
+
+        setVideos(previousVideos =>
+            previousVideos.map(video =>
+                video.id === videoId
+                    ? { ...video, isPublic }
+                    : video
+            )
+        );
+    };
+
     if (error) {
         return (
             <p className="text-center text-red-500 py-10">
@@ -62,6 +74,7 @@ function ChannelUploads({ channelId, isOwner, refreshTrigger }: ChannelUploadsPr
             videos={videos}
             isOwner={isOwner}
             onDelete={handleDeleteVideo}
+            onVisibilityChange={isOwner ? handleVisibilityChange : undefined}
             showSorting={isOwner}
         />
     );

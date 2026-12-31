@@ -9,6 +9,7 @@ interface ChannelVideosProps {
     videos: Video[];
     isOwner: boolean;
     onDelete?: (id: number) => void;
+    onVisibilityChange?: (videoId: number, isPublic: boolean) => void;
     showSorting?: boolean;
 }
 
@@ -18,6 +19,7 @@ function ChannelVideos({
     videos,
     isOwner,
     onDelete,
+    onVisibilityChange,
     showSorting = true,
 }: ChannelVideosProps) {
     const [sortBy, setSortBy] = useState<SortOption>("latest");
@@ -99,7 +101,12 @@ function ChannelVideos({
                     {sortedVideos.map((video) => (
                         <div key={video.id} className="relative min-w-0">
 
-                            <VideoCard video={video} showCreator={!isOwner} />
+                            <VideoCard
+                                video={video}
+                                showCreator={!isOwner}
+                                canManageVisibility={isOwner}
+                                onVisibilityChange={onVisibilityChange}
+                            />
 
                             {/* Private video indicator */}
                             {!video.isPublic && (

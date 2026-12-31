@@ -249,6 +249,12 @@ public class RecommendationService : IRecommendationService
         if (feedSize < 0)
             throw new ArgumentOutOfRangeException(nameof(feedSize));
 
+        // Exclude the authenticated user's own videos from recommendations
+        if (userId.HasValue)
+        {
+            eligibleVideos = eligibleVideos
+                .Where(v => v.Channel.UserId != userId.Value);
+        }
 
         var selectedIds = new List<int>();
         var result = new List<VideoResponseDto>();

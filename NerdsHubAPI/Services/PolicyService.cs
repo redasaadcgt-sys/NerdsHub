@@ -20,6 +20,13 @@ public class PolicyService : IPolicyService
             c.Id == channelId &&
             (c.IsPublic || (userId.HasValue && c.UserId == userId.Value)));
     }
+    public async Task<bool> CanEditChannel(int channelId, int userId)
+    {
+        return await _context.Channels.AnyAsync(c =>
+            c.Id == channelId &&
+            c.UserId == userId);
+    }
+
     public async Task<bool> CanViewVideo(int videoId, int? userId)
     {
         return await _context.Videos.AnyAsync(v =>
@@ -30,6 +37,14 @@ public class PolicyService : IPolicyService
                 (v.IsPublic && v.Channel.IsPublic) ||
                 (userId.HasValue && v.Channel.UserId == userId.Value)
             ));
+    }
+    public async Task<bool> CanManageVideo(int videoId, int userId)
+    {
+        return await _context.Videos.AnyAsync(v =>
+            v.Id == videoId &&
+            v.Storage != null &&
+            v.Storage.Status == "Ready" &&
+            v.Channel.UserId == userId);
     }
 
     // React: Viewable videos, except the video owner's own videos.
@@ -102,6 +117,7 @@ public class PolicyService : IPolicyService
             ));
     }
     
+
     public IQueryable<Video> GetViewableVideos(int? userId)
     {
         return _context.Videos.Where(v =>
