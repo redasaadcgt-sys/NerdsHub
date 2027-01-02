@@ -9,6 +9,8 @@ using System.Security.Claims;
 using System.Text;
 using NerdsHubAPI.Services.Profanity;
 using NerdsHubAPI.Services.Profanity.Providers;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -108,6 +110,72 @@ builder.Services
 builder.Services.AddAuthorization();
 
 
+// Rate limiting
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    // Global concurrency limit: protects the server from too many
+    // simultaneous requests across the entire application.
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(
+        context => RateLimitPartition.GetConcurrencyLimiter(
+            "global",
+            _ => new ConcurrencyLimiterOptions
+            {
+                PermitLimit = 200,
+                QueueLimit = 0,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+            }));
+
+    // General API requests: 100 per minute per user/IP.
+    options.AddPolicy("General", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            GetClientKey(context),
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 100,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    // Expensive endpoints: 10 per minute per user/IP.
+    options.AddPolicy("Expensive", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            GetClientKey(context),
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    // Playback progress: 60 requests per minute per user/IP.
+    options.AddPolicy("Playback", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            GetClientKey(context),
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 60,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    // Authentication endpoints: 5 per minute per IP.
+    options.AddPolicy("Auth", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            $"ip:{context.Connection.RemoteIpAddress?.ToString() ?? "unknown"}",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+});
+
 // Services
 
 builder.Services.AddScoped<JwtService>();
@@ -174,8 +242,21 @@ app.UseRouting();
 app.UseCors("ReactApp");
 
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllers();
 
 app.Run();
+
+
+static string GetClientKey(HttpContext context)
+{
+    var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                 ?? context.User.FindFirstValue("sub");
+
+    if (!string.IsNullOrWhiteSpace(userId))
+        return $"user:{userId}";
+
+    return $"ip:{context.Connection.RemoteIpAddress?.ToString() ?? "unknown"}";
+}

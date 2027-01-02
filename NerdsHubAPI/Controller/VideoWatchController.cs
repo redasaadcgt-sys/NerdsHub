@@ -1,12 +1,13 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Data;
 using NerdsHubAPI.DTOs.VideoViewProgress;
 using NerdsHubAPI.Models;
-using System.Data;
 using NerdsHubAPI.Services.Interfaces;
+using System.Data;
 
 
 
@@ -29,8 +30,9 @@ namespace NerdsHubAPI.Controllers
         }
 
         // POST: api/VideoWatch/{id}/view-progress/start
-        [HttpPost("{id:int}/view-progress/start")]
         [AllowAnonymous]
+        [EnableRateLimiting("Playback")]
+        [HttpPost("{id:int}/view-progress/start")]
         public async Task<IActionResult> StartVideoViewProgress(int id)
         {
             int? userId = User.Identity?.IsAuthenticated == true
@@ -79,8 +81,9 @@ namespace NerdsHubAPI.Controllers
         }
 
         // POST: api/VideoWatch/{id}/view-progress/update
-        [HttpPost("{id:int}/view-progress/update")]
         [AllowAnonymous]
+        [EnableRateLimiting("Playback")]
+        [HttpPost("{id:int}/view-progress/update")]
         public async Task<IActionResult> UpdateVideoViewProgress(int id, [FromBody] UpdateVideoViewProgressDto request)
         {
             if (request.SessionId == Guid.Empty ||
@@ -221,8 +224,9 @@ namespace NerdsHubAPI.Controllers
                 Views = views
             });
         }
-        
+
         // GET: api/VideoWatch
+        [EnableRateLimiting("General")]
         [HttpGet]
         public async Task<IActionResult> GetWatchHistory()
         {

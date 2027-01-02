@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Data;
 using NerdsHubAPI.Models;
@@ -24,6 +25,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // POST: api/subscription/{channelId}
+        [EnableRateLimiting("General")]
         [HttpPost("{channelId:int}")]
         public async Task<IActionResult> Subscribe(int channelId)
         {
@@ -62,6 +64,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // DELETE: api/subscription/{channelId}
+        [EnableRateLimiting("General")]
         [HttpDelete("{channelId:int}")]
         public async Task<IActionResult> Unsubscribe(int channelId)
         {
@@ -83,6 +86,7 @@ namespace NerdsHubAPI.Controllers
 
         // GET: api/subscription/channel/{channelId}/summary
         [AllowAnonymous]
+        [EnableRateLimiting("General")]
         [HttpGet("channel/{channelId:int}/summary")]
         public async Task<IActionResult> GetSubscriptionSummary(int channelId)
         {
@@ -109,6 +113,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // GET: api/subscription/my-subscriptions
+        [EnableRateLimiting("General")]
         [HttpGet("my-subscriptions")]
         public async Task<IActionResult> GetMySubscriptions()
         {

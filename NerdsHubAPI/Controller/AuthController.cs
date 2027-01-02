@@ -1,12 +1,14 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Controllers;
 using NerdsHubAPI.Data;
 
 
-[ApiController]
 [Route("api/auth")]
+[ApiController]
+[Authorize]
 public class AuthController : BaseController
 {
     private readonly AppDbContext _context;
@@ -17,7 +19,7 @@ public class AuthController : BaseController
     }
 
     // GET: api/auth/me
-    [Authorize]
+    [EnableRateLimiting("General")]
     [HttpGet("me")]
     public async Task<IActionResult> Me()
     {

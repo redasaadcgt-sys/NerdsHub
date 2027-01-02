@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Controllers;
 using NerdsHubAPI.Data;
@@ -31,6 +32,7 @@ namespace NerdsHubAPI.Controller
         }
 
         // GET: api/users/{id}
+        [EnableRateLimiting("General")]
         [HttpGet("{id:int}")]
         public async Task<IActionResult> getUserById(int id)
         {
@@ -51,8 +53,9 @@ namespace NerdsHubAPI.Controller
         }
 
         // POST: api/users
-        [HttpPost]
         [AllowAnonymous]
+        [EnableRateLimiting("Auth")]
+        [HttpPost]
         public async Task<IActionResult> CreateUser([FromBody] RegisterDto request)
         {
             // Normalize values
@@ -114,8 +117,9 @@ namespace NerdsHubAPI.Controller
         }
 
         // POST: api/users/login
-        [HttpPost("login")]
         [AllowAnonymous]
+        [EnableRateLimiting("Auth")]
+        [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto request)
         {
             if (string.IsNullOrWhiteSpace(request.Identifier) ||
@@ -195,6 +199,7 @@ namespace NerdsHubAPI.Controller
         }
 
         // POST: api/users/logout
+        [EnableRateLimiting("General")]
         [HttpPost("logout")]
         public IActionResult Logout()
         {
@@ -213,6 +218,7 @@ namespace NerdsHubAPI.Controller
         }
 
         // PATCH: api/users/{id}
+        [EnableRateLimiting("General")]
         [HttpPatch("{id:int}")]
         public async Task<IActionResult> UpdateUser(int id, [FromBody] UpdateUserDto updatedUser)
         {
@@ -287,6 +293,7 @@ namespace NerdsHubAPI.Controller
         }
 
         // DELETE: api/users/me
+        [EnableRateLimiting("General")]
         [HttpDelete("me")]
         public async Task<IActionResult> DeleteMyAccount()
         {

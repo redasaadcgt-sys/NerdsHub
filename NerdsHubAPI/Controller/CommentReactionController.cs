@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Data;
 using NerdsHubAPI.DTOs;
@@ -26,6 +27,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // PUT: api/CommentReaction/{commentId}
+        [EnableRateLimiting("General")]
         [HttpPut("{commentId:int}")]
         public async Task<IActionResult> setCommentReaction(int commentId, [FromBody] SetCommentReactionDto dto)
         {
@@ -69,6 +71,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // DELETE: api/CommentReaction/{commentId}
+        [EnableRateLimiting("General")]
         [HttpDelete("{commentId:int}")]
         public async Task<IActionResult> removeCommentReaction(int commentId)
         {

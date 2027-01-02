@@ -113,7 +113,9 @@ function AuthPage() {
             if (axios.isAxiosError(error)) {
                 const responseData = error.response?.data;
 
-                if (error.response?.status === 401) {
+                if (error.response?.status === 429) {
+                    setError("Too many requests. Please wait a moment before trying again.");
+                } else if (error.response?.status === 401) {
                     setError(
                         responseData?.message ||
                         "Invalid email or password."
@@ -204,12 +206,13 @@ function AuthPage() {
             setSearchParams({ mode: "login" });
 
         } catch (error: unknown) {
-            console.error("Registration error:", error);
 
             if (axios.isAxiosError(error)) {
                 const responseData = error.response?.data;
 
-                if (responseData?.errors) {
+                if (error.response?.status === 429) {
+                    setError("Too many requests. Please wait a moment before trying again.");
+                } else if (responseData?.errors) {
                     const messages = Object.values(responseData.errors)
                         .flat()
                         .join(" ");

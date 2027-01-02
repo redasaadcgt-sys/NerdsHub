@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Data;
 using NerdsHubAPI.DTOs;
@@ -26,6 +27,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // PUT: api/VideoReaction/{videoId}
+        [EnableRateLimiting("General")]
         [HttpPut("{videoId:int}")]
         public async Task<IActionResult> SetReaction(int videoId, [FromBody] SetVideoReactionDto dto)
         {
@@ -69,6 +71,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // DELETE: api/VideoReaction/{videoId}
+        [EnableRateLimiting("General")]
         [HttpDelete("{videoId:int}")]
         public async Task<IActionResult> RemoveReaction(int videoId)
         {
@@ -97,6 +100,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // GET: api/VideoReaction/liked
+        [EnableRateLimiting("General")]
         [HttpGet("liked")]
         public async Task<IActionResult> GetLikedHistory()
         {

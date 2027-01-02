@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Controllers;
 using NerdsHubAPI.Data;
@@ -31,6 +32,7 @@ namespace NerdsHubAPI.Controller
         }
 
         // GET: api/Channel
+        [EnableRateLimiting("General")]
         [HttpGet]
         public async Task<IActionResult> GetMyChannel()
         {
@@ -54,6 +56,7 @@ namespace NerdsHubAPI.Controller
 
         // GET: api/Channels/{id}
         [AllowAnonymous]
+        [EnableRateLimiting("General")]
         [HttpGet("{id:int}")]
         public async Task<IActionResult> getChannelById(int id)
         {
@@ -76,6 +79,7 @@ namespace NerdsHubAPI.Controller
         }
 
         // POST: api/Channels
+        [EnableRateLimiting("General")]
         [HttpPost]
         public async Task<IActionResult> CreateChannel([FromForm] CreateChannelDto dto)
         {
@@ -192,6 +196,7 @@ namespace NerdsHubAPI.Controller
         }
 
         // PATCH: api/Channels/{id}
+        [EnableRateLimiting("General")]
         [HttpPatch("{id:int}")]
         public async Task<IActionResult> UpdateChannel(int id, [FromForm] UpdateChannelDto updatedChannel)
         {
@@ -337,6 +342,7 @@ namespace NerdsHubAPI.Controller
         }
 
         // DELETE: api/Channels/{id}
+        [EnableRateLimiting("General")]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteChannel(int id)
         {

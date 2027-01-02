@@ -140,12 +140,6 @@ function Sidebar({
                 </div>
 
             </div>
-
-            {/* Footer */}
-            <div className="mt-auto pt-8 text-xs text-gray-700
-                text-center shrink-0">
-                © 2026 NerdsHub
-            </div>
         </>
     );
 

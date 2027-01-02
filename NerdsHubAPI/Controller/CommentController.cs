@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Data;
 using NerdsHubAPI.DTOs;
@@ -26,8 +27,9 @@ namespace NerdsHubAPI.Controllers
         }
 
         // GET: api/Comment/video/5
-        [HttpGet("video/{videoId:int}")]
         [AllowAnonymous]
+        [EnableRateLimiting("General")]
+        [HttpGet("video/{videoId:int}")]
         public async Task<IActionResult> GetVideoComments(int videoId)
         {
             int? userId = User.Identity?.IsAuthenticated == true
@@ -50,6 +52,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // POST: api/Comment
+        [EnableRateLimiting("General")]
         [HttpPost]
         public async Task<IActionResult> CreateComment([FromBody] CreateCommentDto dto)
         {
@@ -93,6 +96,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // PUT: api/Comment/5
+        [EnableRateLimiting("General")]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateComment(int id, [FromBody] UpdateCommentDto dto)
         {
@@ -132,6 +136,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // DELETE: api/Comment/5
+        [EnableRateLimiting("General")]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteComment(int id)
         {

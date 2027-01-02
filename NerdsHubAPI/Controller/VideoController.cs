@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using NerdsHubAPI.Common;
 using NerdsHubAPI.Data;
@@ -41,6 +42,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // POST: api/Video
+        [EnableRateLimiting("General")]
         [HttpPost]
         public async Task<IActionResult> CreateVideo([FromForm] CreateVideoDto dto)
         {
@@ -141,8 +143,9 @@ namespace NerdsHubAPI.Controllers
         }
 
         // GET: api/Video/{id}
-        [HttpGet("{id:int}")]
         [AllowAnonymous]
+        [EnableRateLimiting("General")]
+        [HttpGet("{id:int}")]
         public async Task<IActionResult> GetVideo(int id)
         {
             int? userId = User.Identity?.IsAuthenticated == true
@@ -164,6 +167,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // PATCH: api/Video/{id}/visibility
+        [EnableRateLimiting("General")]
         [HttpPatch("{id:int}/visibility")]
         public async Task<IActionResult> UpdateVideoVisibility(int id, [FromBody] UpdateVideoVisibilityDto dto)
         {
@@ -188,6 +192,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // GET: api/Video/my-videos
+        [EnableRateLimiting("General")]
         [HttpGet("my-videos")]
         public async Task<IActionResult> GetMyVideos()
         {
@@ -209,8 +214,9 @@ namespace NerdsHubAPI.Controllers
         }
 
         //GET /api/Video/channel/{channelId}
-        [HttpGet("channel/{channelId:int}")]
         [AllowAnonymous]
+        [EnableRateLimiting("General")]
+        [HttpGet("channel/{channelId:int}")]
         public async Task<IActionResult> GetChannelVideos(int channelId)
         {
             int? userId = User.Identity?.IsAuthenticated == true
@@ -230,6 +236,7 @@ namespace NerdsHubAPI.Controllers
         }
 
         // GET: api/Video/subscribed
+        [EnableRateLimiting("Expensive")]
         [HttpGet("subscribed")]
         public async Task<IActionResult> GetSubscribedVideos()
         {
@@ -269,8 +276,9 @@ namespace NerdsHubAPI.Controllers
         }
 
         // GET: api/Video/trending-suggestions
-        [HttpGet("trending-suggestions")]
         [AllowAnonymous]
+        [EnableRateLimiting("Expensive")]
+        [HttpGet("trending-suggestions")]
         public async Task<IActionResult> GetTrendingSuggestions()
         {
             int? userId = User.Identity?.IsAuthenticated == true
@@ -303,10 +311,11 @@ namespace NerdsHubAPI.Controllers
 
             return Ok(suggestions);
         }
-        
+
         // GET: api/Video/search?query=react
-        [HttpGet("search")]
         [AllowAnonymous]
+        [EnableRateLimiting("Expensive")]
+        [HttpGet("search")]
         public async Task<IActionResult> SearchVideos([FromQuery] SearchVideosDto request)
         {
             int? userId = User.Identity?.IsAuthenticated == true
@@ -325,10 +334,11 @@ namespace NerdsHubAPI.Controllers
 
             return Ok(videos);
         }
-        
+
         // GET: api/Video/discover
-        [HttpGet("discover")]
         [AllowAnonymous]
+        [EnableRateLimiting("Expensive")]
+        [HttpGet("discover")]
         public async Task<IActionResult> DiscoverVideos()
         {
             int? userId = User.Identity?.IsAuthenticated == true
@@ -439,8 +449,9 @@ namespace NerdsHubAPI.Controllers
         }
 
         // GET: api/Video/trending
-        [HttpGet("trending")]
         [AllowAnonymous]
+        [EnableRateLimiting("Expensive")]
+        [HttpGet("trending")]
         public async Task<IActionResult> GetTrendingVideos()
         {
             int? userId = User.Identity?.IsAuthenticated == true
@@ -486,8 +497,9 @@ namespace NerdsHubAPI.Controllers
         }
 
         // GET: api/Video/{id}/related
-        [HttpGet("{id:int}/related")]
         [AllowAnonymous]
+        [EnableRateLimiting("Expensive")]
+        [HttpGet("{id:int}/related")]
         public async Task<IActionResult> GetRelatedVideos(int id)
         {
             int? userId = User.Identity?.IsAuthenticated == true
@@ -534,8 +546,9 @@ namespace NerdsHubAPI.Controllers
 
             return Ok(result);
         }
-        
+
         // DELETE: api/Video/{id}
+        [EnableRateLimiting("General")]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteVideo(int id)
         {
